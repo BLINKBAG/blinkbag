@@ -1,0 +1,31 @@
+{
+  "devDependencies": {
+    "@wix/cli": "^1.0.0",
+    "@wix/eslint-plugin-cli": "^1.0.0",
+    "eslint": "^8.25.0",
+    "react": "16.14.0"
+  },
+  "dependencies": {
+    "form-data": "4.0.6",
+    "tus-js-client": "4.3.1",
+    "@wix/identity": "1.0.134",
+    "mime-types": "3.0.1",
+    "@wix/data": "1.0.409",
+    "fs-": "1.0.0",
+    "wix-data": "0.0.1-security",
+    "@wix/analytics-data": "1.0.24",
+    "mailgun.js": "13.3.0",
+    "country-select-js": "2.1.0",
+    "@wix/media": "1.0.172",
+    "@wix/site-window": "1.32.0",
+    "@wix/essentials": "0.1.21",
+    "axios": "1.10.0",
+    "image-to-base64": "2.2.0",
+    "lodash": "4.17.21"
+  },
+  "scripts": {
+    "postinstall": "wix sync-types",
+    "dev": "wix dev",
+    "lint": "eslint ."
+  }
+}
