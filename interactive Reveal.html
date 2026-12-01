@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Viewport tag is critical for responsive design on mobile devices -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanilla JS Interactive Grid Reveal</title>
+    
+    <!-- Added a pairing of Cinzel (Standard) and Cinzel Decorative (Fantasy) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           1. RESET & BASIC LAYOUT
+           ========================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        #grid-container {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            cursor: crosshair;
+            background-color: #000;
+        }
+
+        /* =========================================
+           2. OVERLAY TEXT STYLING (LEGENDARY INTRO)
+           ========================================= */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            
+            /* ADDED: Dark radial overlay to push images back and make text pop */
+            background: radial-gradient(circle at center, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.85) 100%);
+            
+            color: white;
+            text-align: center;
+            padding: 0 20px; /* Prevents text from touching screen edges on mobile */
+        }
+
+        .legendary-title {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .legendary-title .line-1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.5rem, 4vw, 3.5rem);
+            font-weight: 400;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #ffffff;
+            opacity: 0.9;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.8);
+        }
+
+        .legendary-title .line-2 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.9rem, 2vw, 1.8rem);
+            font-weight: 400;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: #cccccc;
+            margin: 1.5vh 0 2.5vh 0;
+            opacity: 0.7;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.8);
+        }
+
+        .legendary-title .line-3 {
+            font-family: 'Cinzel Decorative', serif;
+            /* Massive clamp size: starts at 3rem, targets 12vw, maxes at 10rem */
+            font-size: clamp(3rem, 12vw, 10rem); 
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1;
+            
+            /* Apply the magical pulsating glow animation just to the main title */
+            animation: magicalGlow 6s ease-in-out infinite alternate;
+        }
+        .legendary-title .line-4 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(0.9rem, 2vw, 1.8rem);
+            font-weight: 400;
+            transform:translateY(70px);
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            color: #cccccc;
+            margin: 1.5vh 0 2.5vh 0;
+            opacity: 0.7;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.8);
+        }
+
+        /* --- MAGICAL GLOW KEYFRAMES --- */
+        @keyframes magicalGlow {
+            0% {
+                text-shadow: 0 0 10px #fff,
+                             0 0 20px #EC008C, /* Electric Fuchsia */
+                             0 0 30px #EC008C,
+                             0 0 40px #FC6767; /* Coral Heat */
+            }
+            33% {
+                text-shadow: 0 0 10px #fff,
+                             0 0 20px #008080, /* Transformative Teal */
+                             0 0 30px #008080,
+                             0 0 40px #FFBF00; /* Amber Haze */
+            }
+            66% {
+                text-shadow: 0 0 10px #fff,
+                             0 0 20px #654EA3, /* Royal Lavender */
+                             0 0 30px #654EA3,
+                             0 0 40px #EC008C; /* Electric Fuchsia */
+            }
+            100% {
+                text-shadow: 0 0 10px #fff,
+                             0 0 20px #FFBF00, /* Amber Haze */
+                             0 0 30px #FFBF00,
+                             0 0 40px #FC6767; /* Coral Heat */
+            }
+        }
+
+        /* =========================================
+           3. FADE TILE MECHANICS
+           ========================================= */
+        .fade-tile {
+            position: relative;
+        }
+
+        /* Shared styles for the layers */
+        .gradient-bg, .image-bg {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none; /* Ensures the mouse strictly interacts with the parent tile */
+        }
+
+        /* --- FLUID ANIMATION KEYFRAMES --- */
+        @keyframes fluidGradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* The Ordinary Gradient Face (Bottom Layer) */
+        .gradient-bg {
+            /* A rich, multi-stop gradient using the new modern palette */
+            background: linear-gradient(-45deg, #EC008C, #008080, #FFBF00, #654EA3, #FC6767);
+            background-size: 400% 400%; /* Makes the gradient large enough to animate across */
+            background-attachment: fixed; /* Keeps the gradient continuous across the screen */
+            z-index: 1;
+            
+            /* Apply the fluid animation */
+            animation: fluidGradient 40s ease infinite; 
+        }
+
+        /* The Hidden Image Face (Top Layer) */
+        .image-bg {
+            background-color: #222; /* Fallback color while image loads */
+            background-size: cover;
+            background-position: center;
+            
+            opacity: 0; /* Hidden by default */
+            z-index: 2; /* Sits above the gradient */
+            
+            /* ADDED: Slightly rounded corners and a tiny scale to make it look like a premium floating card */
+            border-radius: 16px;
+            transform: scale(0.96);
+            
+            /* Performance boost: Tells the browser to optimize this layer for opacity changes */
+            will-change: opacity, transform;
+            
+            /* The "Lazy Fade-Out" - Takes 1.5 seconds to fade away when mouse leaves */
+            transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1), transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* When the JS adds the 'active' or 'random-active' class, reveal the image */
+        .fade-tile.active .image-bg,
+        .fade-tile.random-active .image-bg {
+            opacity: 1;
+            /* Added a tiny pop-in effect to the transform */
+            transform: scale(0.98); 
+            /* Faster Fade-In - When mouse enters, it appears smoothly but quickly (0.4s) */
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Overlay Text -->
+    <div class="overlay">
+        <h1 class="legendary-title">
+            <span class="line-1">Welcome</span>
+            <span class="line-2">to the world of</span>
+            <span class="line-3">Blinkbags</span>
+            <span class="line-4">Show your Campaign with our<br>50+ Rider Partners</span>
+        </h1>
+    </div>
+
+    <!-- The DOM container where JS will inject our grid -->
+    <div id="grid-container"></div>
+
+    <script>
+        /* =========================================
+           1. CONFIGURATION & STATE VARIABLES
+           ========================================= */
+        const container = document.getElementById('grid-container');
+        
+        // Base size for the boxes. 300px makes them nice and big.
+        const TARGET_TILE_SIZE = 350; 
+
+        // Array of stunning, diverse images from Unsplash
+        const imageUrls = [
+            'https://static.wixstatic.com/media/bcb9cf_724c34778a9447dd8bf14cd772822d04~mv2.avif',
+            'https://static.wixstatic.com/shapes/bcb9cf_276ff38249394735b9b0dfbd03948732.svg',
+            'https://static.wixstatic.com/media/bcb9cf_88c7131aabca4167aec61fcddb7e7c9c~mv2.avif',
+            'https://static.wixstatic.com/media/bcb9cf_36d0348dbe634882a2822bac6f632583~mv2.avif',
+            'https://static.wixstatic.com/media/bcb9cf_003eef139c4341529a7e91913068de07~mv2.avif',
+            'https://static.wixstatic.com/media/bcb9cf_a4c2a49ad12b4c218bf6ca9e7a568c8c~mv2.avif',
+       ];
+        
+        let domTiles = [];      // Array to store all tile DOM elements
+        let gridCols = 0;       // Number of columns in the grid
+        let gridRows = 0;       // Number of rows in the grid
+        let activeTileIndex = -1; // Index of the currently visible tile (-1 means none)
+        let inactivityTimer;    // Timer for the 8-second reset
+        let autoRevealInterval; // Timer for the random auto-reveal
+
+        /* =========================================
+           2. GRID GENERATION LOGIC
+           ========================================= */
+        function createGrid() {
+            container.innerHTML = ''; 
+            domTiles = []; // Reset the cache
+
+            // Calculate columns and rows based on screen size and target tile size
+            gridCols = Math.ceil(window.innerWidth / TARGET_TILE_SIZE);
+            gridRows = Math.ceil(window.innerHeight / TARGET_TILE_SIZE);
+            
+            // Set CSS Grid layout dynamically to prevent fractional pixel wrapping bugs
+            container.style.gridTemplateColumns = `repeat(${gridCols}, 1fr)`;
+            container.style.gridTemplateRows = `repeat(${gridRows}, 1fr)`;
+            
+            const totalTiles = gridCols * gridRows;
+
+            // Generate the DOM elements
+            for (let i = 0; i < totalTiles; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'fade-tile';
+
+                const gradient = document.createElement('div');
+                gradient.className = 'gradient-bg';
+
+                const image = document.createElement('div');
+                image.className = 'image-bg';
+
+                // Assign a random image from our array to this specific tile
+                const randomImg = imageUrls[Math.floor(Math.random() * imageUrls.length)];
+                image.style.backgroundImage = `url('${randomImg}')`;
+
+                // Assemble the DOM structure
+                tile.appendChild(gradient);
+                tile.appendChild(image);
+                container.appendChild(tile);
+                domTiles.push(tile); // Store in our array for fast access later
+
+                // --- ROBUST MOUSE EVENT ---
+                // Native mouseenter completely bypasses sub-pixel math bugs
+                tile.addEventListener('mouseenter', () => {
+                    activateTile(i);
+                    handleInactivity();
+                });
+            }
+        }
+
+        /* =========================================
+           3. INTERACTION & INACTIVITY LOGIC
+           ========================================= */
+           
+        // Helper function to turn off the currently active tile
+        function resetActiveTile() {
+            if (activeTileIndex >= 0 && domTiles[activeTileIndex]) {
+                domTiles[activeTileIndex].classList.remove('active');
+            }
+            activeTileIndex = -1;
+        }
+
+        // Activates a new tile by index
+        function activateTile(index) {
+            if (index !== -1 && index !== activeTileIndex) {
+                resetActiveTile(); // Fade out the old tile
+                domTiles[index].classList.add('active'); // Fade in the new tile
+                activeTileIndex = index; // Update our tracker
+            }
+        }
+
+        // Resets the grid back to normal after 8 seconds of no mouse movement
+        function handleInactivity() {
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+                resetActiveTile();
+            }, 8000); // 8000 milliseconds = 8 seconds
+        }
+
+        // --- RANDOM AUTO-REVEAL LOGIC ---
+        function startAutoReveal() {
+            clearInterval(autoRevealInterval);
+            
+            // Fires every 2 seconds (2000 milliseconds)
+            autoRevealInterval = setInterval(() => {
+                if (domTiles.length === 0) return;
+                
+                // Pick a random tile index
+                const randomIndex = Math.floor(Math.random() * domTiles.length);
+                const tile = domTiles[randomIndex];
+                
+                // Reveal the random tile
+                tile.classList.add('random-active');
+                
+                // Hide it automatically after 3 seconds
+                setTimeout(() => {
+                    if (tile) {
+                        tile.classList.remove('random-active');
+                    }
+                }, 2000);
+            }, 1000);
+        }
+
+        // --- TOUCH DEVICE SUPPORT ---
+        // For mobile/touch, sliding a finger doesn't fire 'mouseenter', so we still check coordinates for touch devices
+        window.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            const targetElement = document.elementFromPoint(touch.clientX, touch.clientY);
+            
+            if (targetElement) {
+                const tile = targetElement.closest('.fade-tile');
+                if (tile) {
+                    const index = domTiles.indexOf(tile);
+                    activateTile(index);
+                }
+            }
+            handleInactivity(); // Reset the 8-second clock
+        }, { passive: true }); // passive: true improves touch scrolling performance
+
+        // Reset inactivity timer even if moving mouse globally
+        window.addEventListener('mousemove', handleInactivity);
+
+        // If mouse leaves the browser window entirely
+        window.addEventListener('mouseleave', resetActiveTile);
+        
+        // Re-calculate the grid if the user resizes their browser
+        window.addEventListener('resize', () => {
+            createGrid();
+            activeTileIndex = -1; // Reset active state on resize
+            startAutoReveal();    // Restart the auto-reveal timer on new grid
+        });
+
+        /* =========================================
+           4. INITIALIZATION
+           ========================================= */
+        createGrid();       // Build the initial grid
+        handleInactivity(); // Start the inactivity timer
+        startAutoReveal();  // Start the random auto-revealing images
+
+    </script>
+</body>
+</html>
