@@ -1,0 +1,229 @@
+/* CSS reference: https://www.wix.com/velo/reference/$w/styling-elements-with-css */
+ 
+/* These CSS styles will be applied globally to every page of this site. Write your CSS here, e.g.: */
+
+/*  Change button background color to red: */
+/* .button {
+    background-color: red;
+} */
+/* Create account Page */
+
+.bagimg{
+  filter: drop-shadow(8px 8px 10px rgba(21, 21, 20, 0.8));
+}
+.animated-gradient-text {
+  /* Create a multi-color gradient */
+  background: linear-gradient(
+    to right, 
+    #ff7e5f, #feb47b, #86e3ce, #3ef244, #ed3ac9
+  );
+  
+  /* Scale background up so we can move it */
+  background-size: 200% auto;
+  
+  /* Mask background to text */
+  -webkit-background-clip: text;
+  background-clip: text;
+  
+  /* Make original text color transparent */
+  -webkit-text-fill-color: transparent;
+  
+  /* Attach the animation */
+  animation: gradient-shift 3s linear infinite;
+}
+
+/* Define the movement */
+@keyframes gradient-shift {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+.fluid-gradient {
+  /* Define the oversized linear gradient with modern colors */
+  background: linear-gradient(-45deg, #796e79, #008080, #FFBF00, #654EA3, #FC6767);
+  
+  /* Scale background to 400% to create room for movement */
+  background-size: 400% 400%;
+  
+  /* Apply the keyframe animation */
+  animation: fluid-flow 15s ease infinite;
+  
+  /* Ensure container covers desired area */
+  height: 100vh;
+  width: 100%;
+}
+
+/* Keyframes to shift the background position and create the fluid motion */
+@keyframes fluid-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.repeater_mobile{
+   transform:scale(0.8,0.8);
+}
+.hide_on_scroll.header {
+  display: none !important;
+}
+.metallic-shine-btn {
+    position: relative;
+    overflow: hidden; /* This keeps the shine contained within the button */
+  }
+
+  .metallic-shine-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -150%; /* Start off-screen to the left */
+    width: 50%; /* The width of the light beam */
+    height: 100%;
+    
+    /* The gradient that creates the light reflection */
+    background: linear-gradient(
+      120deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.6) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    
+    transform: skewX(-25deg); /* Angles the light for a sleek look */
+    transition: left 0.6s ease-in-out; /* The speed of the animation */
+  }
+
+  /* Trigger the animation on hover */
+  .metallic-shine-btn:hover::before {
+    left: 200%; /* Move the light off-screen to the right */
+  }
+.section16_blur{
+  filter: blur(50px);
+  transition: all 1s cubic-bezier(0.075, 0.82, 0.165, 1);
+}
+.blurry{
+  filter: blur(50px);
+  pointer-events: none;
+  transition: all 1s cubic-bezier(0.075, 0.82, 0.165, 1);
+}
+.gradientBackgroundred {
+  background: linear-gradient(to right, #872c22, #f0402d); /* Example gradient */
+  /* You can customize the direction (to right, to bottom, 45deg, etc.) and color codes */
+}
+.gradientBackgroundgreen {
+  background: linear-gradient(to right, #8dff03, #35ad02); /* Example gradient */
+  /* You can customize the direction (to right, to bottom, 45deg, etc.) and color codes */
+}
+
+.gradient{
+  background: radial-gradient(-40deg, #ee7752, #e73c7e, #23a6d5, #1ed03e, #A52CF5);
+	background-size: 400% 400%;
+	animation: gradient 7s ease infinite;
+	
+}
+@keyframes gradient {
+	0% {
+		background-position: 0% 50%;
+	}
+	50% {
+		background-position: 100% 50%;
+	}
+	100% {
+		background-position: 0% 50%;
+	}
+}
+
+.lightbox__corner{
+  border-radius: 30px;
+}
+/* Styles the entire scrollbar */
+::-webkit-scrollbar {
+  width: 10px; /* Width for vertical scrollbar */
+  height: 10px; /* Height for horizontal scrollbar */
+}
+
+/* Styles the scrollbar thumb (the draggable handle) */
+::-webkit-scrollbar-thumb {
+  background-color: #888; /* Color of the thumb */
+  border-radius: 5px; /* Rounded corners for the thumb */
+}
+
+/* Styles the scrollbar track (the background of the scrollbar) */
+::-webkit-scrollbar-track {
+  background-color: #19de2c; /* Color of the track */
+}
+
+/* Styles the corner where horizontal and vertical scrollbars meet */
+::-webkit-scrollbar-corner {
+  background-color: #ccc;
+}
+.rep{
+  overflow:scroll;
+}
+ .blur1{
+   
+   filter: blur(10px);
+   transition:all 3s;
+ }
+ .multi-state-box {
+    overflow-y: auto;
+   /* To learn more about CSS classes, visit https://support.wix.com/en/article/css-editing. Write your CSS here: */
+} 
+.adrepeater{
+    
+}
+
+ .button {
+   /* To learn more about CSS classes, visit https://support.wix.com/en/article/css-editing. Write your CSS here: */
+} 
+
+ .page {
+   /* To learn more about CSS classes, visit https://support.wix.com/en/article/css-editing. Write your CSS here: */
+} 
+
+ .page {
+   /* To learn more about CSS classes, visit https://support.wix.com/en/article/css-editing. Write your CSS here: */
+} 
+
+.gradient_scroll.box {
+  /* Enable scrolling if content overflows */
+  overflow: auto;
+}
+
+/* Custom gradient scrollbar for Webkit browsers (Chrome, Edge, Safari) */
+.gradient_scroll.box::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  overflow-y:scroll;
+  background: transparent;
+}
+
+.gradient_scroll.box::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  overflow-y:scroll;
+  background: linear-gradient(135deg, #6ee7b7 0%, #3b82f6 100%);
+  min-height: 40px;
+}
+
+.gradient_scroll.box::-webkit-scrollbar-track {
+  background: #f3f4f6;
+  border-radius: 8px;
+  overflow-y:scroll;
+}
+
+/* Custom scrollbar for Firefox */
+.gradient_scroll.box {
+  scrollbar-width: thin;
+  overflow-y:scroll;
+  scrollbar-color: #3b82f6 #f3f4f6;
+}
+
+.manageadscontshadow {
+  filter: drop-shadow(10 4px 24px rgba(0,0,0,0.18));
+  /* Optional: Adjust background and border-radius for better shadow visibility */
+  background: #fff;
+  border-radius: 16px;
+}
